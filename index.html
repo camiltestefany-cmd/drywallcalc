@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183c35">
+<title>DrywallCalc</title>
+<style>
+:root{--ink:#172a27;--muted:#60716d;--green:#183c35;--lime:#d9f38d;--paper:#f3f5ef;--line:#dce1d7;--white:#fff;--radius:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8abe44;outline-offset:2px}
+header{background:var(--green);color:white;padding:13px 22px}
+.nav{max-width:1220px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:750;display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.7px}.mark{background:var(--lime);color:var(--green);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:19px;font-weight:800}
+.nav-controls{display:flex;gap:8px}.nav select{color:white;background:#28524a;border:1px solid #52736d;border-radius:9px;padding:8px;max-width:125px}
+main{max-width:1220px;margin:auto;padding:35px 22px 40px}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:23px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.04;letter-spacing:-1.6px;margin:0 0 9px}h2{font-size:17px;margin:0 0 15px;letter-spacing:-.3px}.intro p{margin:0;color:var(--muted)}
+.work{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;gap:18px}
+.panel{padding:21px;border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}
+.panel+.panel{margin-top:14px}.section-title{display:flex;align-items:center;gap:10px}.section-title::before{content:"";width:9px;height:9px;border-radius:3px;background:#578469}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 12px}.field{display:flex;min-width:0;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-weight:600;font-size:13px}
+input,select{width:100%;border:1px solid #cdd5cb;border-radius:9px;color:var(--ink);background:#fff;padding:10px;min-width:0}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--green)}
+.check{display:flex;align-items:center;gap:6px;grid-column:1/-1}
+.help,.note{font-size:12px;color:var(--muted);margin:10px 0 0}
+.result{position:sticky;top:15px}
+.summary{background:var(--green);color:white;border-radius:var(--radius);padding:21px;margin-bottom:14px}
+.summary-top{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:15px}.summary-top h2{margin:0;color:#e3eadc}.tag{font-size:12px;border:1px solid #66877d;border-radius:20px;padding:3px 8px;white-space:nowrap}
+.amount{font-size:clamp(35px,5vw,48px);font-weight:750;line-height:1.1;letter-spacing:-1.9px;color:var(--lime)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}.metric{border-top:1px solid #628074;padding-top:10px}.metric span{display:block;color:#cadad2;font-size:12px}.metric strong{font-size:19px;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:550;padding:0 0 9px}td{padding:12px 0;border-top:1px solid #e6e9e3;vertical-align:top}th:last-child,td:last-child{text-align:right}td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:7px}td:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:7px}
+.costlines{margin-top:10px;border-top:1px solid var(--line);padding-top:7px}.costline{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px}.costline.total{font-size:16px;font-weight:700;border-top:1px solid var(--line);margin-top:7px;padding-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.btn{border:1px solid var(--green);border-radius:9px;padding:11px 15px;font-weight:650;background:var(--green);color:white}.btn.secondary{background:white;color:var(--green)}.btn:hover{filter:brightness(.93)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.notice{border-radius:10px;padding:12px 14px;background:#f1f3ea;color:#52655e;font-size:12px;margin-top:14px}
+#error{background:#ffefeb;color:#992c21;padding:12px;border-radius:9px;margin:0 0 12px}
+[hidden]{display:none!important}
+footer{font-size:12px;color:var(--muted);margin-top:20px}
+@media(max-width:850px){.work{grid-template-columns:1fr}.result{position:static}.intro{align-items:flex-start;flex-direction:column}main{padding-top:24px}}
+@media(max-width:390px){.nav{flex-wrap:wrap}.fields{grid-template-columns:1fr}.panel{padding:15px}.summary{padding:15px}main{padding-left:12px;padding-right:12px}}
+@media print{body{background:white;color:black}header,.intro,.inputs,.actions,footer,#error{display:none!important}.work{display:block}.result{position:static}.panel,.summary{border:1px solid #aaa;background:white;color:black;break-inside:avoid}.summary *{color:black!important}main{padding:0}.notice{background:white}.tag{display:none}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand"><div class="mark" aria-hidden="true">▰</div>DrywallCalc</div><div class="nav-controls"><select id="lang" aria-label="Idioma / Language / Langue"><option value="pt">Português</option><option value="fr">Français</option><option value="en">English</option></select><select id="currency" aria-label="Moeda / Currency / Devise"><option value="EUR">EUR €</option><option value="BRL">BRL R$</option><option value="USD">USD $</option></select></div></div></header>
+<main>
+<div class="intro"><div><h1 data-t="title">Calcule sua obra.</h1><p data-t="subtitle">Materiais e orçamento para drywall, em poucos passos.</p></div></div>
+<div class="work">
+<form class="inputs" id="form">
+<div class="panel"><h2 class="section-title" data-t="project">Medidas do projeto</h2><div class="fields">
+<div class="field full"><label for="name" data-t="name">Nome da obra (opcional)</label><input id="name" maxlength="100" placeholder="Ex.: Sala — Bruxelas"></div>
+<div class="field full"><label for="kind" data-t="kind">Tipo de projeto</label><select id="kind"><option value="wall" data-t="wall">Divisória com estrutura</option><option value="lining" data-t="lining">Revestimento direto sem estrutura</option><option value="ceiling" data-t="ceiling">Forro — estimativa simplificada</option></select></div>
+<div class="field"><label for="length" data-t="length">Comprimento (m)</label><input type="number" id="length" min="0.01" max="10000" step="any" value="5" required></div>
+<div class="field"><label for="height" id="heightLabel" data-t="height">Altura (m)</label><input type="number" id="height" min="0.01" max="10000" step="any" value="2.5" required></div>
+<div class="field"><label for="faces" data-t="faces">Faces com placas</label><select id="faces"><option value="1">1</option><option value="2" selected>2</option></select></div>
+<div class="field"><label for="layers" data-t="layers">Camadas por face</label><select id="layers"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+<div class="field"><label for="openings" data-t="openings">Aberturas a descontar (m²)</label><input type="number" id="openings" min="0" step="any" value="0" required></div>
+<div class="field"><label for="waste" data-t="waste">Margem de perdas (%)</label><input type="number" id="waste" min="0" max="100" step="any" value="10" required></div>
+</div></div>
+<div class="panel"><h2 class="section-title" data-t="materials">Configuração dos materiais</h2><div class="fields">
+<div class="field"><label for="boardW" data-t="boardW">Largura da placa (m)</label><input id="boardW" type="number" min=".05" max="10" step="any" value="1.2" required></div>
+<div class="field"><label for="boardH" data-t="boardH">Comprimento da placa (m)</label><input id="boardH" type="number" min=".05" max="10" step="any" value="2.6" required></div>
+<div class="field"><label for="spacing" data-t="spacing">Espaçamento dos perfis (m)</label><input id="spacing" type="number" min=".05" max="5" step="any" value=".6" required></div>
+<div class="field"><label for="screws" data-t="screws">Parafusos por m² de placa</label><input id="screws" type="number" min="0" max="1000" step="any" value="15" required></div>
+<label class="check"><input type="checkbox" id="insulation" checked><span data-t="insulation">Incluir isolamento</span></label>
+</div><p class="help" data-t="assumptions">Ajuste os coeficientes à ficha técnica do sistema escolhido. Os valores iniciais são apenas exemplos.</p></div>
+<div class="panel"><h2 class="section-title" data-t="prices">Preços unitários</h2><div class="fields">
+<div class="field"><label for="pBoard" data-t="pBoard">Placa / unidade</label><input id="pBoard" type="number" min="0" step="any" value="0" required></div>
+<div class="field"><label for="pProfile" data-t="pProfile">Perfil / metro</label><input id="pProfile" type="number" min="0" step="any" value="0" required></div>
+<div class="field"><label for="pTrack" data-t="pTrack">Guia / metro</label><input id="pTrack" type="number" min="0" step="any" value="0" required></div>
+<div class="field"><label for="pScrew" data-t="pScrew">Parafuso / unidade</label><input id="pScrew" type="number" min="0" step="any" value="0" required></div>
+<div class="field"><label for="pIns" data-t="pIns">Isolamento / m²</label><input id="pIns" type="number" min="0" step="any" value="0" required></div>
+<div class="field"><label for="labor" data-t="labor">Mão de obra / m² de placa</label><input id="labor" type="number" min="0" step="any" value="0" required></div>
+<div class="field"><label for="extra" data-t="extra">Outros custos fixos</label><input id="extra" type="number" min="0" step="any" value="0" required></div>
+<div class="field"><label for="tax" data-t="tax">IVA / TVA / imposto (%)</label><input id="tax" type="number" min="0" max="100" step="any" value="0" required></div>
+</div><p class="help" data-t="priceHint">Insira seus preços sem imposto. A moeda altera a apresentação, não converte os valores.</p></div>
+</form>
+<section class="result" aria-live="polite">
+<div id="error" role="alert" hidden></div>
+<div id="output">
+<div class="summary"><div class="summary-top"><h2 data-t="estimate">Orçamento estimado</h2><span class="tag" id="projectType"></span></div><div class="amount" id="total"></div><div id="projectName"></div><div class="metrics"><div class="metric"><span data-t="net">Área líquida</span><strong id="net"></strong></div><div class="metric"><span data-t="coverage">Área de placas (sem perdas)</span><strong id="coverage"></strong></div></div></div>
+<div class="panel"><h2 data-t="list">Lista de materiais</h2><table><thead><tr><th data-t="item">Material</th><th data-t="qty">Qtd.</th><th data-t="subtotal">Subtotal</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="costlines"><div class="costline"><span data-t="materialCost">Materiais</span><strong id="materialCost"></strong></div><div class="costline"><span data-t="laborCost">Mão de obra</span><strong id="laborCost"></strong></div><div class="costline"><span data-t="extra">Outros custos fixos</span><strong id="extraCost"></strong></div><div class="costline"><span data-t="beforeTax">Subtotal sem imposto</span><strong id="beforeTax"></strong></div><div class="costline"><span data-t="taxCost">Imposto</span><strong id="taxCost"></strong></div><div class="costline total"><span data-t="totalLabel">Total</span><strong id="total2"></strong></div></div>
+<div class="actions"><button type="button" class="btn" id="print" data-t="print">Imprimir / PDF</button><button type="button" class="btn secondary" id="csv" data-t="csv">Exportar CSV</button></div>
+<div class="notice" id="warning" data-t="warning">Estimativa preliminar: não é um projeto de instalação. Não inclui recortes, reforços, detalhes de fixação ou acessórios; verifique as quantidades e o sistema antes de comprar.</div>
+</div></div></section></div>
+<footer>DrywallCalc · v0.1.0 · <span data-t="footer">Código aberto · Estimativas locais, sem envio de dados.</span></footer>
+</main>
+<script id="calc-core">
+'use strict';
+function calculate(v){
+  const numeric=['length','height','faces','layers','openings','waste','boardW','boardH','spacing','screws','pBoard','pProfile','pTrack','pScrew','pIns','labor','extra','tax'];
+  if(numeric.some(k=>!Number.isFinite(v[k])||v[k]<0)||v.length<=0||v.height<=0||v.boardW<=0||v.boardH<=0||v.spacing<=0||![1,2].includes(v.faces)||![1,2,3].includes(v.layers)||!['wall','lining','ceiling'].includes(v.kind)||v.waste>100||v.tax>100)throw new Error('invalid');
+  const gross=v.length*v.height;
+  if(v.openings>=gross)throw new Error('openings');
+  const net=gross-v.openings;
+  const coverage=net*(v.kind==='wall'?v.faces:1)*v.layers;
+  const multiplier=1+v.waste/100;
+  const up=(n)=>Math.ceil(n-1e-10);
+  const tenths=(n)=>up(n*10)/10;
+  const boards=up(coverage*multiplier/(v.boardW*v.boardH));
+  const screws=up(coverage*multiplier*v.screws);
+  let profile=0,track=0;
+  if(v.kind==='wall'){
+    profile=tenths((up(v.length/v.spacing)+1)*v.height*multiplier);
+    track=tenths(2*v.length*multiplier);
+  }else if(v.kind==='ceiling'){
+    // One-direction profile estimate only; not a full suspended ceiling system.
+    profile=tenths((up(v.height/v.spacing)+1)*v.length*multiplier);
+    track=tenths(2*(v.length+v.height)*multiplier);
+  }
+  const insulation=v.insulation?tenths(net*multiplier):0;
+  const items=[
+    {key:'boards',qty:boards,unit:'pcs',price:v.pBoard},
+    {key:'profiles',qty:profile,unit:'m',price:v.pProfile},
+    {key:'tracks',qty:track,unit:'m',price:v.pTrack},
+    {key:'fasteners',qty:screws,unit:'pcs',price:v.pScrew},
+    {key:'insulation',qty:insulation,unit:'m2',price:v.pIns}
+  ].filter(x=>x.qty>0).map(x=>({...x,cost:Math.round((x.qty*x.price+Number.EPSILON)*100)/100}));
+  const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+  const materials=round(items.reduce((sum,x)=>sum+x.cost,0));
+  const labor=round(coverage*v.labor),extra=round(v.extra);
+  const subtotal=round(materials+labor+extra);
+  const tax=round(subtotal*v.tax/100);
+  const total=round(subtotal+tax);
+  if(![gross,net,coverage,materials,labor,extra,subtotal,tax,total,...items.flatMap(x=>[x.qty,x.cost])].every(Number.isFinite))throw new Error('invalid');
+  return {gross,net,coverage,items,materials,labor,extra,subtotal,tax,total};
+}
+if(typeof module!=='undefined')module.exports={calculate};
+</script>
+<script>
+'use strict';
+const PT={title:'Calcule sua obra.',subtitle:'Materiais e orçamento para drywall, em poucos passos.',project:'Medidas do projeto',name:'Nome da obra (opcional)',kind:'Tipo de projeto',wall:'Divisória com estrutura',lining:'Revestimento direto sem estrutura',ceiling:'Forro — estimativa simplificada',length:'Comprimento (m)',height:'Altura (m)',width:'Largura (m)',faces:'Faces com placas',layers:'Camadas por face',openings:'Aberturas a descontar (m²)',waste:'Margem de perdas (%)',materials:'Configuração dos materiais',boardW:'Largura da placa (m)',boardH:'Comprimento da placa (m)',spacing:'Espaçamento dos perfis (m)',screws:'Parafusos por m² de placa',insulation:'Incluir isolamento',assumptions:'Ajuste os coeficientes à ficha técnica do sistema escolhido. Os valores iniciais são apenas exemplos.',prices:'Preços unitários',pBoard:'Placa / unidade',pProfile:'Perfil / metro',pTrack:'Guia / metro',pScrew:'Parafuso / unidade',pIns:'Isolamento / m²',labor:'Mão de obra / m² de placa',extra:'Outros custos fixos',tax:'IVA / TVA / imposto (%)',priceHint:'Insira seus preços sem imposto. A moeda altera a apresentação, não converte os valores.',estimate:'Orçamento estimado',net:'Área líquida',coverage:'Área de placas (sem perdas)',list:'Lista de materiais',item:'Material',qty:'Qtd.',subtotal:'Subtotal',boards:'Placas de drywall',profiles:'Perfis (montantes ou principais)',tracks:'Guias / perímetro',fasteners:'Parafusos',insulationItem:'Isolamento',materialCost:'Materiais',laborCost:'Mão de obra',beforeTax:'Subtotal sem imposto',taxCost:'Imposto',totalLabel:'Total',print:'Imprimir / PDF',csv:'Exportar CSV',warning:'Estimativa preliminar: não é um projeto de instalação. Não inclui recortes, reforços, detalhes de fixação ou acessórios; verifique as quantidades e o sistema antes de comprar.',ceilWarning:' Para forros, apenas uma direção de perfis e o perímetro são estimados; suspensores, travessas e outros componentes devem ser orçados separadamente.',footer:'Código aberto · Estimativas locais, sem envio de dados.',invalid:'Confira os números e preencha todos os campos obrigatórios.',openingError:'A área das aberturas deve ser menor que a área total.',pcs:'un.',placeholder:'Ex.: Sala — Bruxelas'};
+const FR={title:'Calculez votre chantier.',subtitle:'Matériaux et devis de cloisons sèches en quelques étapes.',project:'Dimensions du chantier',name:'Nom du chantier (facultatif)',kind:'Type de projet',wall:'Cloison sur ossature',lining:'Habillage direct sans ossature',ceiling:'Plafond — estimation simplifiée',length:'Longueur (m)',height:'Hauteur (m)',width:'Largeur (m)',faces:'Faces avec plaques',layers:'Couches par face',openings:'Ouvertures à déduire (m²)',waste:'Marge de pertes (%)',materials:'Configuration des matériaux',boardW:'Largeur de la plaque (m)',boardH:'Longueur de la plaque (m)',spacing:'Entraxe des profilés (m)',screws:'Vis par m² de plaque',insulation:'Inclure l’isolation',assumptions:'Adaptez les coefficients à la fiche technique du système choisi. Les valeurs initiales sont des exemples.',prices:'Prix unitaires',pBoard:'Plaque / unité',pProfile:'Profilé / mètre',pTrack:'Rail / mètre',pScrew:'Vis / unité',pIns:'Isolation / m²',labor:'Main-d’œuvre / m² de plaque',extra:'Autres frais fixes',tax:'TVA / taxe (%)',priceHint:'Saisissez les prix hors taxe. La devise modifie l’affichage sans convertir les montants.',estimate:'Devis estimatif',net:'Surface nette',coverage:'Surface de plaques (hors pertes)',list:'Liste des matériaux',item:'Matériau',qty:'Qté',subtotal:'Sous-total',boards:'Plaques de plâtre',profiles:'Profilés (montants ou principaux)',tracks:'Rails / périmètre',fasteners:'Vis',insulationItem:'Isolation',materialCost:'Matériaux',laborCost:'Main-d’œuvre',beforeTax:'Sous-total HT',taxCost:'Taxe',totalLabel:'Total',print:'Imprimer / PDF',csv:'Exporter CSV',warning:'Estimation préliminaire : il ne s’agit pas d’un plan de pose. Découpes, renforts, fixations détaillées et accessoires non inclus. Vérifiez le système et les quantités avant achat.',ceilWarning:' Pour les plafonds, seuls les profilés dans une direction et le périmètre sont estimés ; prévoyez suspentes, entretoises et autres éléments séparément.',footer:'Open source · Calcul local, sans transmission de données.',invalid:'Vérifiez les nombres et remplissez les champs obligatoires.',openingError:'La surface des ouvertures doit être inférieure à la surface totale.',pcs:'u.',placeholder:'Ex. : Salon — Bruxelles'};
+const EN={title:'Estimate your next job.',subtitle:'Drywall materials and budget in a few steps.',project:'Project dimensions',name:'Project name (optional)',kind:'Project type',wall:'Framed partition',lining:'Direct lining without framing',ceiling:'Ceiling — simplified estimate',length:'Length (m)',height:'Height (m)',width:'Width (m)',faces:'Boarded sides',layers:'Layers per side',openings:'Openings to deduct (m²)',waste:'Waste allowance (%)',materials:'Material settings',boardW:'Board width (m)',boardH:'Board length (m)',spacing:'Profile spacing (m)',screws:'Screws per m² of board',insulation:'Include insulation',assumptions:'Adjust the coefficients to the selected system’s technical specifications. Initial values are examples only.',prices:'Unit prices',pBoard:'Board / unit',pProfile:'Profile / metre',pTrack:'Track / metre',pScrew:'Screw / unit',pIns:'Insulation / m²',labor:'Labour / m² of board',extra:'Other fixed costs',tax:'VAT / tax (%)',priceHint:'Enter prices before tax. Currency changes display only, not the numerical amounts.',estimate:'Estimated quote',net:'Net area',coverage:'Board area (before waste)',list:'Material list',item:'Material',qty:'Qty',subtotal:'Subtotal',boards:'Drywall boards',profiles:'Profiles (studs or main runners)',tracks:'Tracks / perimeter',fasteners:'Screws',insulationItem:'Insulation',materialCost:'Materials',laborCost:'Labour',beforeTax:'Subtotal before tax',taxCost:'Tax',totalLabel:'Total',print:'Print / PDF',csv:'Export CSV',warning:'Preliminary estimate, not an installation design. Cut layouts, reinforcement, detailed fastenings and accessories are excluded. Verify the system and quantities before purchase.',ceilWarning:' For ceilings, only one direction of profiles and the perimeter are estimated; price hangers, cross-members and other components separately.',footer:'Open source · Local calculations, no data transmission.',invalid:'Check the numbers and complete all required fields.',openingError:'Openings must be smaller than the total area.',pcs:'pcs',placeholder:'E.g. Living room — Brussels'};
+const $=id=>document.getElementById(id);
+const dict={pt:PT,fr:FR,en:EN};let lang='pt',cur='EUR',last=null;
+const keys=['length','height','faces','layers','openings','waste','boardW','boardH','spacing','screws','pBoard','pProfile','pTrack','pScrew','pIns','labor','extra','tax'];
+const locale=()=>({pt:'pt-BR',fr:'fr-BE',en:'en-GB'})[lang];
+const t=k=>dict[lang][k];
+const fmt=v=>new Intl.NumberFormat(locale(),{maximumFractionDigits:2}).format(v);
+const money=v=>new Intl.NumberFormat(locale(),{style:'currency',currency:cur}).format(v);
+const unit=k=>k==='pcs'?t('pcs'):k==='m2'?'m²':'m';
+const materialName=k=>t(k==='insulation'?'insulationItem':k);
+function input(){
+ const v={kind:$('kind').value,insulation:$('insulation').checked,name:$('name').value.trim()};
+ for(const k of keys){const el=$(k);v[k]=el.value===''?NaN:Number(el.value);}
+ return v;
+}
+function render(){
+ const v=input(), wall=v.kind==='wall',lining=v.kind==='lining';
+ $('faces').disabled=!wall;
+ for(const k of ['spacing','pProfile','pTrack'])$(k).disabled=lining;
+ $('pIns').disabled=!v.insulation;
+ $('heightLabel').textContent=t(v.kind==='ceiling'?'width':'height');
+ $('warning').textContent=t('warning')+(v.kind==='ceiling'?t('ceilWarning'):'');
+ $('error').hidden=true;
+ try{
+  if(!$('form').checkValidity())throw new Error('invalid');
+  // Disabled, unused inputs may be empty; use zero or a harmless placeholder rather than disallowing the estimate.
+  if(lining){v.spacing=.6;v.pProfile=0;v.pTrack=0;}
+  if(!v.insulation)v.pIns=0;
+  if(!wall)v.faces=1;
+  last=calculate(v);$('output').hidden=false;
+ }catch(e){last=null;$('output').hidden=true;$('error').hidden=false;$('error').textContent=t(e.message==='openings'?'openingError':'invalid');return;}
+ const r=last;
+ $('projectType').textContent=t(v.kind);$('projectName').textContent=v.name;
+ $('total').textContent=$('total2').textContent=money(r.total);
+ $('net').textContent=fmt(r.net)+' m²';$('coverage').textContent=fmt(r.coverage)+' m²';
+ const rows=$('rows');rows.replaceChildren();
+ for(const x of r.items){const tr=document.createElement('tr');for(const content of [materialName(x.key),fmt(x.qty)+' '+unit(x.unit),money(x.cost)]){const td=document.createElement('td');td.textContent=content;tr.append(td)}rows.append(tr)}
+ for(const [id,k] of [['materialCost','materials'],['laborCost','labor'],['extraCost','extra'],['beforeTax','subtotal'],['taxCost','tax']])$(id).textContent=money(r[k]);
+}
+function translate(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+ $('name').placeholder=t('placeholder');render();
+}
+$('form').addEventListener('input',render);$('form').addEventListener('change',render);
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('lang').addEventListener('change',e=>{lang=e.target.value;translate()});
+$('currency').addEventListener('change',e=>{cur=e.target.value;render()});
+$('print').addEventListener('click',()=>window.print());
+$('csv').addEventListener('click',()=>{
+ if(!last)return;
+ const cells=[[t('name'),input().name],[t('kind'),t(input().kind)],[t('net'),last.net,'m2'],[t('coverage'),last.coverage,'m2'],[t('item'),t('qty'),'Unit',t('subtotal')+' ('+cur+')'],
+ ...last.items.map(x=>[materialName(x.key),x.qty,unit(x.unit),x.cost]),
+ [t('materialCost'),'','',last.materials],[t('laborCost'),'','',last.labor],[t('extra'),'','',last.extra],[t('beforeTax'),'','',last.subtotal],[t('taxCost'),'','',last.tax],[t('totalLabel'),'','',last.total],[t('warning')+(input().kind==='ceiling'?t('ceilWarning'):'')]];
+ const escapeCell=v=>{let s=String(v);if(typeof v==='string'&&/^[\s]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const csv='\ufeff'+cells.map(row=>row.map(escapeCell).join(';')).join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='drywallcalc-estimate.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+translate();
+</script>
+</body>
+</html>
